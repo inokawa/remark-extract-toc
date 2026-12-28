@@ -1,5 +1,6 @@
 import type { Plugin } from "unified";
 import type { Heading, Root } from "mdast";
+import { toString } from "mdast-util-to-string";
 import { Index } from "unist-util-index";
 
 declare module "unified" {
@@ -79,10 +80,9 @@ const plugin: Plugin<[ExtractTocOptions?], Root, ExtractedToc[]> = function ({
   };
 
   function createObj(node: Heading): ExtractedToc {
-    const textNode = node.children.find((n) => n.type === "text");
     const obj: ExtractedToc = {
       depth: node.depth,
-      value: textNode ? textNode.value : "",
+      value: toString(node, { includeHtml: false }),
       children: [],
     };
     keys.forEach((k) => {
