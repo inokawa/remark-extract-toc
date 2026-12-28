@@ -6,6 +6,36 @@ import toc from ".";
 const processor = unified().use(markdown).use(toc);
 
 describe("test", () => {
+  it("keeps the full heading text across inline markup", async () => {
+    const res = await processor.process(
+      [
+        "# Hello *world*",
+        "## `useState` hook",
+        "## [**Install**](#install)",
+        "## API: `foo()` and `bar()`",
+      ].join("\n\n"),
+    );
+    expect(res.result).toEqual([
+      {
+        depth: 1,
+        value: "Hello world",
+        children: [
+          { depth: 2, value: "useState hook", children: [] },
+          { depth: 2, value: "Install", children: [] },
+          { depth: 2, value: "API: foo() and bar()", children: [] },
+        ],
+      },
+    ]);
+  });
+
+  it("omits HTML tags from flat heading text", async () => {
+    const processor = unified().use(markdown).use(toc, { flatten: true });
+    const res = await processor.process("# Using <kbd>Tab</kbd> here");
+    expect(res.result).toEqual([
+      { depth: 1, value: "Using Tab here", children: [] },
+    ]);
+  });
+
   it("no headings", async () => {
     const res = await processor.process(
       `aaaa

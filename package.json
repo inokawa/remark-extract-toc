@@ -47,6 +47,7 @@
   },
   "homepage": "https://github.com/inokawa/remark-extract-toc#readme",
   "dependencies": {
+    "mdast-util-to-string": "^4.0.0",
     "unist-util-index": "^4.0.0"
   },
   "devDependencies": {
